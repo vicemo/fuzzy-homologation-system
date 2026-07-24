@@ -1,0 +1,130 @@
+﻿body {
+    padding-top: 50px;
+    padding-bottom: 20px;
+}
+
+/* Set padding to keep content from hitting the edges */
+.body-content {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* Override the default bootstrap behavior where horizontal description lists 
+   will truncate terms that are too long to fit in the left column 
+*/
+.dl-horizontal dt {
+    white-space: normal;
+}
+
+/* Set width on the form input elements since they're 100% wide by default */
+input,
+select,
+textarea {
+    max-width: 280px;
+}
+
+/* ✅ Modal centrado mejorado */
+.modal-body {
+    text-align: center;
+    font-size: 16px;
+}
+
+/* ✅ quitar línea superior fea */
+.modal-footer {
+    border-top: none;
+    padding-bottom: 20px;
+}
+
+    /* ✅ botones en línea con espacio */
+    .modal-footer .btn {
+        min-width: 130px;
+    }
+
+/* ✅ separacion entre botones */
+.modal-footer {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+/* ✅ icono alineado en tabla */
+td.text-center {
+    vertical-align: middle;
+}
+
+/* ✅ icono más bonito */
+.btn-link i {
+    color: #dc3545;
+    transition: 0.2s;
+}
+
+    .btn-link i:hover {
+        color: #a71d2a;
+        transform: scale(1.1);
+    }
+
+/* Modal ancho más controlado */
+.custom-modal {
+    max-width: 500px;
+    margin: auto;
+    border-radius: 10px;
+}
+
+/* Header más limpio */
+.custom-header {
+    background-color: #f8d7da;
+    text-align: center;
+}
+
+/* Texto centrado */
+.modal-body {
+    text-align: center;
+    font-size: 15px;
+}
+
+/* Pack name más suave */
+.pack-name {
+    color: #6c757d;
+    margin-bottom: 5px;
+}
+
+/* Botones alineados */
+.custom-footer {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    border-top: none;
+}
+
+/* Tamaño consistente */
+.btn-action {
+    min-width: 140px;
+}
+
+/* icono eliminar */
+.icon-delete {
+    font-size: 18px;
+    transition: 0.2s;
+}
+
+    .icon-delete:hover {
+        transform: scale(1.2);
+        color: #a71d2a;
+    }
+
+/* alerta */
+.success-alert {
+    max-width: 400px;
+    margin: 10px auto;
+}
+
+.icon-review i {
+    font-size: 18px;
+    transition: 0.2s;
+}
+
+/* hover visual */
+.icon-review:hover i {
+    transform: scale(1.2);
+    color: #dc3545; /* rojo suave */
+}

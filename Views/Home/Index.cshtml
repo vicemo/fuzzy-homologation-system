@@ -1,0 +1,1028 @@
+﻿@model HOMOLOGATION_TOOL.Models.PendingRecord
+
+@{
+    ViewBag.Title = "Homologation Tool";
+}
+<div class="card-iqvia card-top">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h2 class="title-iqvia">Registro Pendiente</h2>
+
+        <button class="btn btn-primary"
+                onclick="openAutoModal()">
+            Auto Match
+        </button>
+
+    </div>
+    @if (Model != null)
+    {
+        <table class="table table-bordered table-sm">
+            <thead class="thead-dark">
+                <tr>
+                    <th>ctry</th>
+                    <th>FCC</th>
+                    <th>Pack Code</th>
+                    <th>Name</th>
+                    <th>Product</th>
+                    <th>Desc</th>
+                    <th>Size</th>
+                    <th>Manufacturer</th>
+                    <th>Moleculas</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>@Model.ctry_group</td>
+
+                    <td>
+                        <span class="badge badge-primary">
+                            @Model.fcc
+                        </span>
+                    </td>
+
+                    <td>@Model.pack_code</td>
+                    <td>@Model.pack_name</td>
+                    <td>@Model.product</td>
+                    <td>@Model.pack_generic_desc</td>
+                    <td>@Model.pack_size</td>
+                    <td>@Model.Manufacturer</td>
+
+                    <!--  TOOLTIP DE MOLÉCULAS -->
+                    <td class="text-center">
+                        @if (!string.IsNullOrEmpty(Model.moleculas))
+                        {
+                            <i class="bi bi-info-circle-fill text-primary"
+                               data-toggle="tooltip"
+                               title="@Model.moleculas"></i>
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
+
+                    <td class="text-center align-middle" style="display:flex; justify-content:center; gap:10px;">
+
+
+                        <form method="post" action="/Review/Add" class="form-review">
+
+                            <input type="hidden" name="ctry_group" value="@Model.ctry_group" />
+                            <input type="hidden" name="fcc" value="@Model.fcc" />
+                            <input type="hidden" name="pack_code" value="@Model.pack_code" />
+                            <input type="hidden" name="pack_name" value="@Model.pack_name" />
+                            <input type="hidden" name="product" value="@Model.product" />
+                            <input type="hidden" name="pack_generic_desc" value="@Model.pack_generic_desc" />
+                            <input type="hidden" name="pack_size" value="@Model.pack_size" />
+                            <input type="hidden" name="org_name" value="@Model.Manufacturer" />
+
+                            <button type="submit"
+                                    class="btn btn-light btn-sm d-flex align-items-center gap-1 icon-notfound"
+                                    title="No encontrado">
+
+                                <i class="bi bi-x-circle-fill"></i>
+                                <span>No encontrado</span>
+
+                            </button>
+
+                        </form>
+
+
+                        <button class="btn btn-light btn-sm d-flex align-items-center gap-1 icon-skip"
+                                onclick="skipRegistro(@Model.fcc)"
+                                title="Pasar al siguiente">
+
+                            <i class="bi bi-skip-forward-fill"></i>
+                            <span>Siguiente</span>
+
+                        </button>
+
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            No hay registros pendientes
+        </div>
+    }
+
+</div>
+<div id="reviewSuccessOverlay" style="display:none;">
+    <div class="review-success-box">
+        <div class="check">✔</div>
+        <div>Enviado a revisión</div>
+    </div>
+</div>
+
+@*ESTA FUNCION ES PARA DARLE SKIP Y PASAR AL SIGUIENTE*@
+<script>
+    function skipRegistro(fcc) {
+
+        fetch('/Home/SkipRegistro?fcc=' + fcc, {
+            method: 'POST'
+        })
+            .then(() => {
+                location.reload();
+            });
+    }
+</script>
+<style>
+
+    /*nuevos botones*/
+    .card-iqvia {
+        background: #ffffff;
+        border-radius: 12px;
+  
+        box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    .card-top {
+        margin-bottom: 6px;
+    }
+
+
+    .title-iqvia {
+        color: #005487;
+        font-weight: 600;
+        margin: 0;
+        margin-bottom: 8px;
+    }
+
+    .btn-iqvia {
+        background: #00A1DF;
+        color: white;
+        border: none;
+    }
+
+        .btn-iqvia:hover {
+            background: #008ac4;
+        }
+
+    .badge-iqvia {
+        background: #005487;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 10px;
+    }
+
+    /* TABLA */
+    .iqvia-table thead {
+        background: #005487;
+        color: white;
+    }
+
+    .iqvia-table tbody tr:hover {
+        background: #f3f9fc;
+    }
+
+
+    /*    BOTON defs SKIP*/
+    .icon-skip {
+        color: #6c757d; /* gris moderno */
+        border: 1px solid #dee2e6;
+        background-color: #f8f9fa;
+        transition: all 0.2s ease;
+    }
+
+        .icon-skip:hover {
+            color: #495057;
+            background-color: #e9ecef;
+            transform: scale(1.03);
+        }
+
+
+
+
+    .btn-primary {
+        transition: 0.2s;
+    }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+    /* PARA EL BOTON DE NO ENCONTRADO */
+    .icon-notfound {
+        color: #dc3545; /* rojo bootstrap */
+        border: 1px solid #f1b0b7;
+        background-color: #fff;
+        transition: all 0.2s ease;
+    }
+
+        .icon-notfound i {
+            opacity: 0.8;
+        }
+
+        .icon-notfound:hover {
+            background-color: #f8d7da; /* rojo muy suave */
+            color: #842029;
+            transform: scale(1.03);
+        }
+
+    #reviewSuccessOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.3);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    .review-success-box {
+        background: white;
+        padding: 25px 35px;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+        .review-success-box .check {
+            width: 50px;
+            height: 50px;
+            background: #28a745;
+            color: white;
+            border-radius: 50%;
+            font-size: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            margin-bottom: 10px;
+        }
+
+    .icon-action i {
+        font-size: 16px;
+        opacity: 0.7;
+        transition: 0.2s;
+    }
+
+    .icon-action:hover i {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+
+    /* alineación horizontal */
+    .action-group {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .icon-review i {
+        font-size: 18px;
+        color: #2c7be5;
+        transition: 0.2s;
+    }
+
+    .review-text {
+        color: #2c7be5;
+        font-weight: 500;
+        margin-left: 5px;
+    }
+
+    .icon-review:hover i,
+    .icon-review:hover .review-text {
+        color: #1a5edb;
+        transform: scale(1.05);
+    }
+    /* ===== BARRA AZUL ===== */
+    .switch-bar {
+        background: #003b5c;
+        padding: 12px 25px;
+        margin: 20px 0;
+        display: flex;
+        justify-content: flex-start;
+    }
+
+    /* ===== CONTENEDOR INTERNO ===== */
+    .switch-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+
+    /* ===== SWITCH MODERNO ===== */
+    .toggle-switch {
+        position: relative;
+        width: 50px;
+        height: 24px;
+    }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    /* barra */
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        background: rgba(255,255,255,0.4);
+        border-radius: 30px;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        transition: 0.3s;
+    }
+
+        /* bola */
+        .toggle-slider:before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+    /* ACTIVO */
+    .toggle-switch input:checked + .toggle-slider {
+        background: #00A1DF;
+    }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+    /* TEXTO */
+    #modeLabel {
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+
+    .modal-header {
+        border-bottom: none;
+    }
+
+    .modal-footer {
+        border-top: none;
+    }
+
+
+    /* CUANDO ESTÁ ACTIVADO */
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    /*  HOVER (al pasar el mouse) */
+    .table-hover tbody tr:hover {
+        background-color: #e9f5ff; /* azul muy suave */
+        cursor: pointer;
+    }
+
+    /*  SELECCION (al hacer click) */
+    .row-selected {
+        background-color: #cfe8ff !important; /* azul seleccionado */
+    }
+
+    .row-selected {
+        background-color: #cfe8ff !important;
+        border-left: 4px solid #007bff;
+    }
+
+
+
+    /* evita que toda la página haga scroll feo */
+    body {
+        overflow-y: hidden;
+    }
+
+    /* área principal scrollable */
+    .main {
+        height: calc(100vh - 60px); /* ajusta si tienes topbar */
+        overflow: hidden;
+    }
+
+    /* ===== CARD SUPERIOR FIJO ===== */
+    .card-top {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+    }
+
+    /* ===== CARD INFERIOR CON SCROLL ===== */
+    .card-bottom {
+        margin-top: 10px;
+        min-height: 300px;
+        max-height: calc(100vh - 240px);
+        overflow-y: auto;
+        padding-right: 5px;
+        /*margin-bottom: 6px;*/
+    }
+
+        /* scrollbar  */
+        .card-bottom::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .card-bottom::-webkit-scrollbar-thumb {
+            background: #00A1DF;
+            border-radius: 4px;
+        }
+
+    /* ===== TABLA PRO IQVIA ===== */
+    .iqvia-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+        /* HEADER */
+        .iqvia-table thead {
+            background: #005487;
+            color: white;
+        }
+
+        .iqvia-table th {
+            padding: 8px 10px;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        /* BODY */
+        .iqvia-table td {
+            padding: 6px 10px;
+            color: #2B3A42; /*  color legible */
+        }
+
+        /* FILAS ALTERNADAS */
+        .iqvia-table tbody tr:nth-child(even) {
+            background: #f4f7f9;
+        }
+
+        /* HOVER */
+        .iqvia-table tbody tr:hover {
+            background: #d9eef9;
+        }
+
+</style>
+
+<!---BOTON DEL SWITCH-->
+<!-- BARRA AZUL DEL SWITCH -->
+<div class="switch-bar">
+
+    <div class="switch-wrapper">
+
+        <label class="toggle-switch">
+            <input type="checkbox" id="manualToggle">
+            <span class="toggle-slider"></span>
+        </label>
+
+        <span id="modeLabel">Modo Fuzzy</span>
+
+    </div>
+
+</div>
+
+
+<!-- ===================== MATCHES ===================== -->
+<!--  CARD INFERIOR  -->
+<div class="card-iqvia card-bottom">
+
+    <div id="autoSection">
+
+        <h2 class="title-iqvia">Posibles Matches</h2>
+
+        <!-- tabla actual -->
+
+
+
+        @if (ViewBag.Matches != null && ViewBag.Matches.Count > 0)
+        {
+    <table class="table iqvia-table">
+        <thead class="thead-dark">
+            <tr>
+                <th>FCC</th>
+                <th>Pack Code</th>
+                <th>Pack Name</th>
+                <th>product</th>
+                <th>Desc</th>
+
+                <th>pack_size</th>
+                <th>Manufacturer</th>
+                <th>ATC-4</th>
+                <th>Moleculas</th>
+                <th>Score</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in ViewBag.Matches)
+            {
+                <tr>
+
+                    <td>@m.fcc_Cea</td>
+                    <td>@m.pack_code_Cea</td>
+                    <td>@m.pack_name_Cea</td>
+                    <td>@m.product</td>
+                    <td>@m.pack_generic_desc</td>
+                    <td>@m.pack_size</td>
+                    <td>@m.Manufacturer</td>
+
+                    <td class="text-center">
+                        @if (!string.IsNullOrEmpty(m.Moleculas))
+                        {
+                            <i class="bi bi-info-circle-fill text-primary"
+                               data-toggle="tooltip"
+                               title="@m.Moleculas"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-dash-circle text-muted"></i>
+                        }
+                    </td>
+
+                    <td>
+                        <span class="badge
+        @(m.Match_Score >= 0.90m ? "badge-success" :
+          m.Match_Score >= 0.80m ? "badge-warning" :
+          "badge-secondary")">
+
+                            @(string.Format("{0:0.00}%", m.Match_Score * 100))
+                        </span>
+                    </td>
+
+
+                    <td>
+                        <!-- FORM  -->
+                        <form method="post" action="/Home/SelectMatch">
+                            <input type="hidden" name="fccDom" value="@Model.fcc" />
+                            <input type="hidden" name="fccCea" value="@m.fcc_Cea" />
+
+                            <button type="submit" class="btn btn-success btn-sm">
+                                Select
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                No hay matches precalculados para este registro
+            </div>
+        }
+    </div>
+
+
+    <div id="manualSection" style="display:none;">
+
+        <h2 class="title-iqvia">Busqueda Manual</h2>
+        <div class="mb-2">
+            <input type="text"
+                   id="globalSearch"
+                   class="form-control"
+                   placeholder="Buscar en todos los campos..."
+                   onkeyup="liveSearch()" />
+        </div>
+
+
+
+        <table class="table iqvia-table">
+            <thead class="thead-dark">
+
+                <th>
+                    FCC<br />
+                    <input id="filterFcc" class="form-control form-control-sm" placeholder="fcc" onkeyup="liveSearch()" />
+                </th>
+
+                <th>
+                    Pack Code<br />
+                    <input id="filterCode" class="form-control form-control-sm" placeholder="Pack_code" onkeyup="liveSearch()" />
+                </th>
+
+                <th>
+                    Name<br />
+                    <input id="filterName" class="form-control form-control-sm" placeholder="PackName" onkeyup="liveSearch()" />
+                </th>
+
+                <th>
+                    Product<br />
+                    <input id="filterProduct" class="form-control form-control-sm" placeholder="Product" onkeyup="liveSearch()" />
+                </th>
+
+                <th>
+                    Desc<br />
+                    <input id="filterDesc" class="form-control form-control-sm" placeholder="generic_desc" onkeyup="liveSearch()" />
+                </th>
+
+                <th>
+                    Size<br />
+                    <input id="filterSize" class="form-control form-control-sm" placeholder="pack_size" onkeyup="liveSearch()" />
+                </th>
+
+                <th>
+                    Manufacturer<br />
+                    <input id="filterOrg" class="form-control form-control-sm" placeholder="Manufacturer" onkeyup="liveSearch()" />
+                </th>
+
+                <th>
+                    Moleculas<br />
+                    <input id="filterMol" class="form-control form-control-sm" placeholder="Moleculas" onkeyup="liveSearch()" />
+                </th>
+                <th>Acción</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="manualResults"></tbody>
+        </table>
+
+    </div>
+    </div>
+
+    <script>
+        document.getElementById("manualToggle").addEventListener("change", function () {
+
+            let auto = document.getElementById("autoSection");
+            let manual = document.getElementById("manualSection");
+
+            if (this.checked) {
+                auto.style.display = "none";
+                manual.style.display = "block";
+            } else {
+                auto.style.display = "block";
+                manual.style.display = "none";
+            }
+
+        });
+    </script>
+    <script>
+
+let debounceTimer;
+
+
+function liveSearch() {
+
+    clearTimeout(debounceTimer);
+
+    debounceTimer = setTimeout(() => {
+
+        let global = document.getElementById("globalSearch")?.value || "";
+
+        let fcc = document.getElementById("filterFcc")?.value || "";
+        let code = document.getElementById("filterCode")?.value || "";
+        let name = document.getElementById("filterName")?.value || "";
+        let product = document.getElementById("filterProduct")?.value || "";
+        let desc = document.getElementById("filterDesc")?.value || "";
+        let size = document.getElementById("filterSize")?.value || "";
+        let org = document.getElementById("filterOrg")?.value || "";
+        let mol = document.getElementById("filterMol")?.value || "";
+
+        let url = `/Home/SearchManual?global=${global}&fcc=${fcc}&code=${code}&name=${name}&product=${product}&desc=${desc}&size=${size}&org=${org}&mol=${mol}`;
+
+        fetch(url)
+        .then(res => res.json())
+        .then(data => {
+
+            let table = document.getElementById("manualResults");
+            table.innerHTML = "";
+
+            data.forEach(item => {
+
+                table.innerHTML += `
+                <tr>
+                    <td>${item.fcc_Cea}</td>
+                    <td>${item.pack_code_Cea}</td>
+                    <td>${item.pack_name_Cea}</td>
+                    <td>${item.product}</td>
+                    <td>${item.pack_generic_desc}</td>
+                    <td>${item.pack_size}</td>
+                    <td>${item.Manufacturer}</td>
+
+                    <td class="text-center">
+                        ${item.moleculas
+                        ? `<i class="bi bi-info-circle-fill text-primary"
+                         data-toggle="tooltip"
+                         title="${item.moleculas}"></i>`
+                        : "-"}
+                    </td>
+
+                    <td>
+                        <form method="post" action="/Home/SelectMatch">
+                            <input type="hidden" name="fccDom" value="@Model.fcc"/>
+                            <input type="hidden" name="fccCea" value="${item.fcc_Cea}"/>
+                            <button class="btn btn-success btn-sm">Select</button>
+                        </form>
+                    </td>
+                </tr>`;
+            });
+
+        });
+
+    }, 300);
+}
+
+    </script>
+
+
+    <script>
+        document.getElementById("manualToggle").addEventListener("change", function () {
+
+            let autoSection = document.getElementById("autoSection");
+            let manualSection = document.getElementById("manualSection");
+            let label = document.getElementById("modeLabel");
+
+            if (this.checked) {
+                autoSection.style.display = "none";
+                manualSection.style.display = "block";
+                label.innerText = "Modo Manual";
+            } else {
+                autoSection.style.display = "block";
+                manualSection.style.display = "none";
+                label.innerText = "Modo Fuzzy";
+            }
+
+        });
+    </script>
+    <script>
+                                                       .then(data => {
+
+                let table = document.getElementById("manualResults");
+                table.innerHTML = "";
+
+                data.forEach(item => { ... });
+
+            $('[data-toggle="tooltip"]').tooltip();
+});
+    </script>
+
+    <script>
+        document.querySelectorAll('.form-review').forEach(form => {
+
+            form.addEventListener('submit', function () {
+
+                let overlay = document.getElementById('reviewSuccessOverlay');
+                overlay.style.display = 'flex';
+
+                // deja ver animación un momento
+                setTimeout(() => {
+                    form.submit();
+                }, 500);
+
+                // evita submit inmediato
+                event.preventDefault();
+
+            });
+
+        });
+    </script>
+    <!--esto sera para el automatch ya que se abrirar un modal-->
+    <div class="modal fade" id="autoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Auto Match</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+
+                <div class="modal-body text-center">
+
+                    <!--  MENSAJE INICIAL -->
+                    <div id="confirmBox">
+                        <p>
+                            Ejecutar Auto Match con <strong>threshold del 98%</strong>.
+                        </p>
+
+                        <small class="text-muted">
+                            Todos los registros con coincidencia superior al 98% serán homologados automáticamente.
+                        </small>
+                    </div>
+
+                    <!--  LOADING -->
+                    <div id="loadingBox" style="display:none;">
+                        <p>Procesando registros...</p>
+                    </div>
+
+                    <!--  RESULTADO FINAL -->
+                    <div id="resultBox" style="display:none;">
+                        <h6>Auto Match ejecutado ✅</h6>
+
+                        <div>
+                            Total procesados: <strong id="rTotal"></strong>
+                        </div>
+
+                        <div>
+                            Registros homologados automáticamente:
+                            <strong id="rMatch" class="text-success"></strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer justify-content-center">
+
+                    <button class="btn btn-secondary" data-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                    <button id="btnAuto" class="btn btn-success" onclick="runAutoMatch()">
+                        Ejecutar
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openAutoModal() {
+
+            // resetear estado
+            document.getElementById("confirmBox").style.display = "block";
+            document.getElementById("loadingBox").style.display = "none";
+            document.getElementById("resultBox").style.display = "none";
+
+            document.getElementById("btnAuto").disabled = false;
+            document.getElementById("btnAuto").innerText = "Ejecutar";
+
+            // abrir modal
+            $('#autoModal').modal('show');
+        }
+
+        function runAutoMatch() {
+
+            document.getElementById("confirmBox").style.display = "none";
+            document.getElementById("loadingBox").style.display = "block";
+
+            let btn = document.getElementById("btnAuto");
+            btn.disabled = true;
+            btn.innerText = "Procesando...";
+
+            fetch('/Home/RunAutoMatch', {
+                method: 'POST'
+            })
+                .then(res => res.json())
+                .then(data => {
+
+                    document.getElementById("loadingBox").style.display = "none";
+                    document.getElementById("resultBox").style.display = "block";
+
+                    document.getElementById("rTotal").innerText = data.totalProcesados;
+                    document.getElementById("rMatch").innerText = data.totalMatch;
+
+                    btn.innerText = "Ejecutado ✅";
+
+                })
+                .catch(err => {
+
+                    console.error(err);
+                    alert("Error en Auto Match");
+
+                    btn.disabled = false;
+                    btn.innerText = "Ejecutar";
+                });
+        }
+
+
+    </script>
+
+
+    <div id="matchSuccess" class="match-overlay" style="display:none;">
+        <div class="match-box">
+
+            <div class="match-icon">✔</div>
+
+            <div class="match-title">¡Match realizado!</div>
+
+            <div class="match-sub">
+                El registro fue homologado correctamente
+            </div>
+
+        </div>
+    </div>
+
+    <style>
+        .match-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .match-box {
+            background: #f8f9fa;
+            padding: 35px 45px;
+            border-radius: 16px;
+            text-align: center;
+            animation: scaleIn 0.3s ease;
+        }
+
+        .match-icon {
+            width: 70px;
+            height: 70px;
+            background: #28a745;
+            color: white;
+            font-size: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            margin-bottom: 15px;
+        }
+
+        .match-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .match-sub {
+            color: #6c757d;
+            font-size: 15px;
+        }
+
+        @@keyframes scaleIn {
+            from {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            document.addEventListener("submit", function (e) {
+
+                // detectar TODOS los SelectMatch (manual + auto)
+                if (e.target && e.target.action.includes("/Home/SelectMatch")) {
+
+                    e.preventDefault();
+
+                    let modal = document.getElementById("matchSuccess");
+                    modal.style.display = "flex";
+
+                    // ocultar solo
+                    setTimeout(() => {
+                        modal.style.display = "none";
+                    }, 1200);
+
+                    // continuar flujo
+                    setTimeout(() => {
+                        e.target.submit();
+                    }, 400);
+                }
+
+            });
+
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            document.addEventListener("click", function (e) {
+
+                let row = e.target.closest("tr");
+
+                // ✅ solo si es una fila dentro de tabla
+                if (!row || !row.closest("table")) return;
+
+                // ✅ quitar selección previa
+                document.querySelectorAll(".row-selected").forEach(r => {
+                    r.classList.remove("row-selected");
+                });
+
+                // ✅ agregar selección actual
+                row.classList.add("row-selected");
+
+            });
+
+        });
+    </script>

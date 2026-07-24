@@ -1,0 +1,55 @@
+﻿@{
+    ViewBag.Title = "About";
+}
+<h2>@ViewBag.Title.</h2>
+<h3>@ViewBag.Message</h3>
+
+<h2>Homologaciones realizadas</h2>
+
+<table class="table table-bordered table-sm">
+    <thead>
+        <tr>
+            <th>FCC DOM</th>
+            <th>FCC CEA</th>
+            <th>Pack Name</th>
+            <th>Product</th>
+            <th>Description</th>
+            <th>Size</th>
+            <th>Org</th>
+            <th>Score</th>
+            <th>Tipo</th>
+            <th>Fecha</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td>@h.FCC_DOM</td>
+                <td>@h.FCC_CEA</td>
+                <td>@h.pack_name</td>
+                <td>@h.product</td>
+                <td>@h.pack_generic_desc</td>
+                <td>@h.pack_size</td>
+                <td>@h.org_name</td>
+                <td>@h.MATCH_SCORE</td>
+                <td>@h.DECISION_TYPE</td>
+                <td>@h.HM_DATE</td>
+                <td>
+                    <form method="post" action="/Home/Undo">
+                        <input type="hidden" name="fccDom" value="@h.FCC_DOM" />
+                        <button class="btn btn-danger btn-sm">Undo</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- BOTÓN UPDATE -->
+<form method="post" action="/Home/ApplyUpdate">
+    <button class="btn btn-warning">
+        Aplicar cambios a MASTER PRODUCTOS
+    </button>
+</form>

@@ -1,0 +1,204 @@
+﻿/* =========================================================
+   GLOBAL
+========================================================= */
+body {
+    font-family: 'Segoe UI';
+}
+
+
+/* =========================================================
+   CARDS (BLANCO LIMPIO)
+========================================================= */
+.card-iqvia {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+.mb-4 {
+    margin-bottom: 20px;
+}
+
+
+/* =========================================================
+   TITULOS (AZUL IQVIA)
+========================================================= */
+.title-iqvia {
+    color: #005487;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   BOTONES
+========================================================= */
+.btn-iqvia {
+    background: #00A1DF;
+    color: white;
+    border: none;
+}
+
+    .btn-iqvia:hover {
+        background: #008ac4;
+    }
+
+.btn-danger {
+    border-radius: 6px;
+}
+
+.btn-secondary {
+    border-radius: 6px;
+}
+
+
+/* =========================================================
+   BADGES (FCC / SCORE)
+========================================================= */
+.badge-iqvia {
+    background: #005487;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 10px;
+}
+
+
+/* score pill */
+.badge-score {
+    background: #e6f4fb;
+    color: #005487;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+
+/* =========================================================
+   TABLAS (LIMPIAS)
+========================================================= */
+.iqvia-table {
+    width: 100%;
+}
+
+    .iqvia-table thead {
+        background: #005487;
+        color: white;
+    }
+
+    .iqvia-table th {
+        font-weight: 500;
+    }
+
+    .iqvia-table tbody tr:hover {
+        background: #f3f9fc;
+    }
+
+
+/* =========================================================
+   SWITCH (SIN FONDO)
+========================================================= */
+
+/* ===== SWITCH BAR (FRANJA AZUL) ===== */
+.switch-bar {
+    background: #003b5c;
+    padding: 12px 20px;
+    margin: 20px 0;
+    display: flex;
+    justify-content: center;
+    color: white;
+}
+
+/* ===== SWITCH ===== */
+.switch {
+    position: relative;
+    width: 50px;
+    height: 24px;
+}
+
+    .switch input {
+        opacity: 0;
+    }
+
+/* barra */
+.slider {
+    position: absolute;
+    cursor: pointer;
+    background-color: rgba(255,255,255,0.4);
+    border-radius: 24px;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transition: 0.3s;
+}
+
+    /* círculo */
+    .slider:before {
+        content: "";
+        position: absolute;
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background: white;
+        border-radius: 50%;
+        transition: 0.3s;
+    }
+
+/* activo */
+input:checked + .slider {
+    background-color: #00A1DF;
+}
+
+    input:checked + .slider:before {
+        transform: translateX(26px);
+    }
+
+/* texto */
+#modeLabel {
+    margin-left: 10px;
+    font-weight: 600;
+    color: white;
+}
+
+
+/* =========================================================
+   FILA SELECCIONADA
+========================================================= */
+.row-selected {
+    background-color: #cfe8ff !important;
+    border-left: 4px solid #007bff;
+}
+
+
+/* =========================================================
+   ICONOS + TOOLTIP
+========================================================= */
+.bi-info-circle-fill {
+    color: #00A1DF;
+}
+
+
+/* =========================================================
+   HOVER ACCIONES
+========================================================= */
+.icon-notfound:hover {
+    background-color: #f8d7da;
+}
+
+.icon-skip:hover {
+    background-color: #e9ecef;
+}
+
+
+/* =========================================================
+   OVERLAY SUCCESS
+========================================================= */
+.review-success-box {
+    background: white;
+    border-radius: 10px;
+}
+
+.match-box {
+    background: #f8f9fa;
+}

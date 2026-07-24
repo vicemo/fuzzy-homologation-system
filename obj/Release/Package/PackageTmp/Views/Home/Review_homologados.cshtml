@@ -1,0 +1,580 @@
+﻿@{
+    ViewBag.Title = "Review_homologados";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success text-center">
+        ✅ @TempData["Success"]
+    </div>
+}
+
+
+<style>
+
+    /* ===== CONTENEDOR ===== */
+    .table-container {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+
+    /* ===== TITULO ===== */
+    h2 {
+        color: #005487;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    /* ===== TABLA IQVIA ===== */
+    #tablaHomologados {
+        font-size: 13px;
+    }
+
+        /* HEADER PRINCIPAL */
+        #tablaHomologados thead tr:nth-child(2) th {
+            background: #005487;
+            color: white;
+            font-weight: 600;
+            padding: 10px;
+        }
+
+        /* FILTROS */
+        #tablaHomologados thead input {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 4px 6px;
+            font-size: 12px;
+        }
+
+        /* FILAS */
+        #tablaHomologados tbody tr:nth-child(even) {
+            background: #f4f7f9;
+        }
+
+        #tablaHomologados tbody tr:hover {
+            background: #d9eef9;
+        }
+
+        /* CELDAS */
+        #tablaHomologados td {
+            padding: 5px 8px;
+            color: #2B3A42;
+            font-weight: 500;
+        }
+
+    /* ===== SCORE ===== */
+    .score-pill {
+        background: #e6f4fb;
+        color: #005487;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+
+    .row-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
+
+    /* ===== BOTONES IQVIA ===== */
+
+    /* APROBAR */
+    .btn-iqvia-success {
+        background: #00A1DF;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.2s ease;
+    }
+
+        .btn-iqvia-success:hover {
+            background: #008ac4;
+            transform: scale(1.03);
+        }
+
+    /* ELIMINAR */
+    .btn-iqvia-danger {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        color: #dc3545;
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-size: 13px;
+    }
+
+        .btn-iqvia-danger:hover {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+    /* BOTON MASTER */
+    .btn-iqvia-main {
+        background: #00A1DF;
+        color: white;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-weight: 600;
+        border: none;
+    }
+
+        .btn-iqvia-main:hover {
+            background: #008ac4;
+        }
+
+    .header-iqvia {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    /* Ajusta tamaño del botón */
+    .btn-iqvia-main {
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+    /* MODAL BASE */
+    .iqvia-modal {
+        border-radius: 12px;
+    }
+
+    /* HEADER WARNING */
+    .iqvia-header-warning {
+        background: #f4b400;
+        color: white;
+        border-radius: 12px 12px 0 0;
+    }
+
+    /* ICONO SUCCESS */
+    .success-icon {
+        width: 60px;
+        height: 60px;
+        background: #28a745;
+        color: white;
+        font-size: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: auto;
+    }
+</style>
+
+<div class="header-iqvia">
+
+    <h2>Revisión de Homologaciones</h2>
+
+    <div class="header-actions">
+
+        <a href="/Home/Index" class="btn btn-secondary btn-sm">
+            ← Volver
+        </a>
+
+        @if (ViewBag.Roles != null &&
+            (((List<string>)ViewBag.Roles).Contains("ADMIN") ||
+             ((List<string>)ViewBag.Roles).Contains("REVIEWER")))
+        {
+            <button class="btn-iqvia-main"
+                    onclick="openUpdateModal()">
+                ✅ Aprobar todos
+            </button>
+        }
+
+    </div>
+
+</div>
+
+
+<!---para el modal que va a mostrar el boton para confimar cambios -->
+<div class="modal fade" id="confirmModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content iqvia-modal">
+
+            <div class="modal-header iqvia-header-warning">
+                <h5>Confirmación</h5>
+            </div>
+
+            <div class="modal-body text-center" id="confirmMessage">
+                ¿Deseas continuar?
+            </div>
+
+            <div class="modal-footer justify-content-center">
+
+                <button class="btn btn-secondary" data-dismiss="modal">
+                    Cancelar
+                </button>
+
+                <button class="btn-iqvia-success" id="confirmBtn">
+                    ✅ Confirmar
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!--modal de exito-->
+<div class="modal fade" id="successModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content iqvia-modal">
+
+            <div class="modal-body text-center p-4">
+
+                <div class="success-icon">✔</div>
+
+                <div class="mt-2">
+                    Operación completada
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="updateSingleModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header bg-warning text-white">
+                <h5>Confirmar actualización individual</h5>
+            </div>
+
+            <div class="modal-body" id="updateSingleMessage">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-dismiss="modal">
+                    Cancelar
+                </button>
+
+                <button class="btn-iqvia-success"
+                        onclick="confirmarUpdateIndividual()">
+                    ✅ Confirmar
+
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!--MODAL DE EXITO-->
+<div class="modal fade" id="successModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header bg-success text-white">
+                <h5>Operación exitosa</h5>
+            </div>
+
+            <div class="modal-body text-center">
+                ✅ Registro actualizado correctamente
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    var userRoles = @Html.Raw(Json.Encode(ViewBag.Roles ?? new List<string>()));
+</script>
+
+<!---js code-->
+<script>
+    function openUpdateModal() {
+
+        openConfirmModal(
+            "⚠️ Esta acción actualizará la tabla MASTER_PRODUCTOS.<br><br>¿Deseas continuar?",
+            applyUpdate
+        );
+
+    }
+
+
+    function applyUpdate() {
+
+        fetch('/Home/ApplyChanges', {
+            method: 'POST'
+        })
+            .then(res => res.json())
+            .then(data => {
+
+                // mostrar modal de éxito
+                $('#successModal').modal('show');
+
+                //  refrescar tabla
+                $('#tablaHomologados').DataTable().ajax.reload(null, false);
+
+                //  cerrar automáticamente después de 1.5 seg
+                setTimeout(() => {
+                    $('#successModal').modal('hide');
+                }, 1500);
+
+            })
+            .catch(() => {
+                alert("❌ Error al aplicar cambios");
+            });
+
+    }
+</script>
+<!---==========================================================-->
+
+
+<table id="tablaHomologados" class="table">
+
+    <thead>
+        <tr>
+            <th><input placeholder="FCC DOM"></th>
+            <th><input placeholder="FCC CEA"></th>
+            <th><input placeholder="packcd dom"></th>
+            <th><input placeholder="packcd_cea"></th>
+            <th><input placeholder="Packname_dom"></th>
+            <th><input placeholder="Packname_cea"></th>
+            <th><input placeholder="org_cea"></th>
+            <th><input placeholder="Org_dom"></th>
+            <th><input placeholder="Score"></th>
+            <th><input placeholder="Tipo"></th>
+            <th></th>
+        </tr>
+
+        <tr>
+            <th>FCC_DOM</th>
+            <th>FCC_CEA</th>
+            <th>PACKCODE DOM</th>
+            <th>PACKCODE CEA</th>
+
+            <th>PACK NAME DOM</th>
+            <th>PACK NAME CEA</th>
+
+            <th>ORG DOM</th>
+            <th>ORG CEA</th>
+            <th>score</th>
+            <th>tipo</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody></tbody>
+
+</table>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal fade" id="deleteModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5>Confirmar eliminación</h5>
+            </div>
+
+            <div class="modal-body" id="deleteMessage"></div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+
+                @using (Html.BeginForm("Eliminar", "Home", FormMethod.Post, new { enctype = "application/x-www-form-urlencoded" }))
+                {
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" id="deleteFcc" name="fccDom" />
+                    <button type="submit" class="btn-iqvia-danger">
+                        Eliminar
+                    </button>
+                }
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function openConfirmModal(message, callback) {
+
+        document.getElementById("confirmMessage").innerHTML = message;
+
+        let btn = document.getElementById("confirmBtn");
+
+        btn.onclick = function () {
+
+            $('#confirmModal').modal('hide');
+
+            callback(); // ejecuta lo que quieras
+        };
+
+        $('#confirmModal').modal('show');
+    }
+</script>
+
+<script>
+    function openDeleteModal(fccDom, packName) {
+
+        document.getElementById("deleteFcc").value = fccDom;
+
+        document.getElementById("deleteMessage").innerHTML =
+            `<b>FCC:</b> ${fccDom}<br>${packName}`;
+
+        $('#deleteModal').modal('show');
+    }
+</script>
+
+<script>
+    let fccSeleccionado = null;
+
+    function abrirModalUpdateIndividual(fcc, packName) {
+
+        fccSeleccionado = fcc;
+
+        document.getElementById("updateSingleMessage").innerHTML =
+            "<b>FCC:</b> " + fcc + "<br>" +
+            packName + "<br><br>" +
+            "¿Deseas aprobar este registro?";
+
+        $('#updateSingleModal').modal('show');
+    }
+
+    function confirmarUpdateIndividual() {
+
+        fetch('/Home/UpdateIndividual?fcc=' + fccSeleccionado, {
+            method: 'POST'
+        })
+            .then(res => res.json())
+            .then(data => {
+
+                if (!data.ok) {
+                    alert("❌ " + data.error);
+                    return;
+                }
+
+                $('#updateSingleModal').modal('hide');
+
+                // ✅ mostrar éxito
+                $('#successModal').modal('show');
+
+                // ✅ refrescar tabla
+                $('#tablaHomologados').DataTable().ajax.reload(null, false);
+
+                setTimeout(() => {
+                    $('#successModal').modal('hide');
+                }, 2000);
+
+            })
+            .catch(() => {
+                alert("❌ Error al actualizar");
+            });
+    }
+
+
+
+
+</script>
+@section scripts {
+    <script>
+        $(function () {
+
+            var table = $('#tablaHomologados').DataTable({
+
+                ajax: {
+                    url: '/Home/GetHomologados',
+                    dataSrc: 'data'
+                },
+
+                columns: [
+                    { data: 'FCC_DOM' },
+                    { data: 'FCC_CEA' },
+
+                    { data: 'PACKCODE_DOM' },
+                    { data: 'PACKCODE_CEA' },
+
+                    { data: 'PACKNAME_DOM' },
+                    { data: 'PACKNAME_CEA' },
+
+                    { data: 'ORG_DOM' },
+                    { data: 'ORG_CEA' },
+
+                    {
+                        data: 'MATCH_SCORE',
+                        render: function (d) {
+                            return `<span class="score-pill">${(d * 100).toFixed(2)}%</span>`;
+
+                        }
+                    },
+
+                    { data: 'DECISION_TYPE' },
+
+                    {
+                        data: null,
+                        render: function (data, type, row) {
+
+                            var html = '<div class="row-actions">';
+
+                            // ✅ UPDATE
+                            if (userRoles.includes("ADMIN") || userRoles.includes("REVIEWER")) {
+                                html += '<button class="btn-iqvia-success" ' +
+                                    'title="Aprobar registro" ' +
+                                    'onclick="abrirModalUpdateIndividual(' + row.FCC_DOM + ', \'' + row.PACKNAME_DOM + '\')">' +
+                                    '<i class="bi bi-check-circle-fill"></i> Aprobar' +
+                                    '</button>';
+                            }
+
+                            // ✅ DELETE
+                            html += '<button class="btn-iqvia-danger" ' +
+                                'onclick="openDeleteModal(' + row.FCC_DOM + ', \'' + row.PACKNAME_DOM + '\')">' +
+                                '<i class="bi bi-trash-fill"></i> Eliminar' +
+                                '</button>';
+
+                            html += '</div>';
+
+                            return html;
+                        }
+
+                    }
+
+                ],
+
+                pageLength: 10,
+                deferRender: true,
+                processing: true,
+
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                }
+            });
+
+            //  FILTROS
+            $('#tablaHomologados thead tr:eq(0) th').each(function (i) {
+
+                var input = $('input', this);
+
+                if (input.length) {
+                    input.on('keyup change', function () {
+                        table.column(i).search(this.value).draw();
+                    });
+                }
+
+            });
+
+        });
+    </script>
+}

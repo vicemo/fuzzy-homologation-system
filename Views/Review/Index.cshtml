@@ -1,0 +1,152 @@
+﻿@model List<HOMOLOGATION_TOOL.Models.ReviewItem>
+
+    <style>
+
+        /* ===== HEADER ===== */
+        .header-iqvia {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .title-iqvia {
+            color: #005487;
+            font-weight: 600;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        /* BOTON VOLVER PRO */
+        .btn-back-iqvia {
+            color: #005487;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+            .btn-back-iqvia:hover {
+                background: #e6f4fb;
+                text-decoration: none;
+            }
+
+        /* ===== TABLA ===== */
+        .iqvia-table {
+            width: 100%;
+            font-size: 13px;
+            border-collapse: collapse;
+        }
+
+            .iqvia-table thead {
+                background: #005487;
+                color: white;
+            }
+
+            .iqvia-table th {
+                padding: 8px;
+                text-align: left;
+            }
+
+            .iqvia-table td {
+                padding: 6px;
+                color: #2B3A42;
+            }
+
+            .iqvia-table tbody tr:nth-child(even) {
+                background: #f4f7f9;
+            }
+
+            .iqvia-table tbody tr:hover {
+                background: #d9eef9;
+            }
+
+        /* ===== ICONO ELIMINAR ===== */
+        .icon-delete {
+            color: #dc3545;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .icon-delete:hover {
+                transform: scale(1.2);
+            }
+    </style>
+
+    <!-- HEADER -->
+    <div class="header-iqvia">
+
+        <h2 class="title-iqvia">No Encontrados</h2>
+
+        <a href="/Home/Index" class="btn-back-iqvia">
+            ← Volver
+        </a>
+
+    </div>
+
+    <!-- TABLA -->
+    <table class="iqvia-table">
+
+        <thead>
+            <tr>
+                <th>ctry_group</th>
+                <th>fcc</th>
+                <th>pack_code</th>
+                <th>pack_name</th>
+                <th>product</th>
+                <th>desc</th>
+                <th>size</th>
+                <th>org</th>
+                <th class="text-center">Acción</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @if (Model != null && Model.Count > 0)
+            {
+                foreach (var r in Model)
+                {
+                    <tr>
+
+                        <td>@r.ctry_group</td>
+                        <td>@r.fcc</td>
+                        <td>@r.pack_code</td>
+                        <td>@r.pack_name</td>
+                        <td>@r.product</td>
+                        <td>@r.pack_generic_desc</td>
+                        <td>@r.pack_size</td>
+                        <td>@r.org_name</td>
+
+                        <td class="text-center">
+
+                            @using (Html.BeginForm("Delete", "Review", FormMethod.Post, new { style = "display:inline;" }))
+                            {
+                                <input type="hidden" name="fcc" value="@r.fcc" />
+
+                                <button type="submit" class="icon-delete" title="Eliminar">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            }
+
+                        </td>
+
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted">
+                        No hay registros
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>

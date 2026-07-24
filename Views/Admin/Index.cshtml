@@ -1,0 +1,170 @@
+﻿@using HOMOLOGATION_TOOL.Models
+
+@{
+    ViewBag.Title = "Administración de Roles";
+
+    var users = ViewBag.Users != null ? (List<UserRole>)ViewBag.Users : new List<UserRole>();
+    var roles = ViewBag.AllRoles != null ? (List<Role>)ViewBag.AllRoles : new List<Role>();
+    var currentRoles = ViewBag.CurrentRoles != null ? (List<string>)ViewBag.CurrentRoles : new List<string>();
+}
+
+<h2>Administración de Usuarios y Roles</h2>
+
+<hr />
+
+
+
+<!--  TABLA DE USUARIOS -->
+<table class="table table-bordered table-striped">
+    <thead class="thead-dark">
+        <tr>
+            <th>Username</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (users.Any())
+        {
+            foreach (var u in users)
+            {
+                <tr>
+                    <td>@u.Username</td>
+                    <td>@u.FullName</td>
+                    <td>@u.Email</td>
+                    <td>
+                        <span class="badge badge-primary">@u.RoleName</span>
+                    </td>
+
+                    <td>
+                        <!--  BOTÓN EDITAR -->
+                        <button type="button" class="btn btn-warning btn-sm"
+                                onclick="openEditModal('@u.Username', '@u.FullName', '@u.Email', @u.RoleId)">
+                            Editar
+                        </button>
+
+                        <!-- BOTÓN ELIMINAR -->
+                        <form method="post" action="/Admin/RemoveRole" style="display:inline;">
+                            <input type="hidden" name="username" value="@u.Username" />
+                            <input type="hidden" name="roleId" value="@u.RoleId" />
+
+                            <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('¿Seguro que deseas quitar este rol?');">
+                                Quitar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="5" class="text-center text-muted">
+                    No hay usuarios registrados
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<!--  MODAL EDITAR -->
+<div class="modal fade" id="editModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5>Editar Usuario</h5>
+            </div>
+
+            <div class="modal-body">
+
+                <form method="post" action="/Admin/UpdateUser">
+
+                    <input type="hidden" id="editUsername" name="username" />
+
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text" id="editFullName" name="fullName" class="form-control" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="text" id="editEmail" name="email" class="form-control" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Rol</label>
+                        <select id="editRoleId" name="roleId" class="form-control">
+                            @foreach (var r in roles)
+                            {
+                                <option value="@r.RoleId">@r.RoleName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <br />
+
+                    <button class="btn btn-success">Guardar</button>
+                    <button type="button" class="btn btn-secondary"
+                            data-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<hr />
+
+<!--  ASIGNAR ROL -->
+<h4>Asignar Rol</h4>
+
+<form method="post" action="/Admin/AssignRole" class="form-inline">
+
+    <input type="text" name="username"
+           class="form-control mr-2 mb-2"
+           placeholder="USERNAME (ej: U1183493)"
+           required />
+
+    <input type="text" name="fullName"
+           class="form-control mr-2 mb-2"
+           placeholder="Nombre completo" />
+
+    <input type="text" name="email"
+           class="form-control mr-2 mb-2"
+           placeholder="Email" />
+
+    <select name="roleId" class="form-control mr-2 mb-2">
+        @foreach (var r in roles)
+        {
+            <option value="@r.RoleId">@r.RoleName</option>
+        }
+    </select>
+
+    <button type="submit" class="btn btn-success mb-2">
+        Asignar
+    </button>
+
+</form>
+
+
+<script>
+    function openEditModal(username, fullName, email, roleId) {
+
+        document.getElementById("editUsername").value = username;
+        document.getElementById("editFullName").value = fullName;
+        document.getElementById("editEmail").value = email;
+        document.getElementById("editRoleId").value = roleId;
+
+        $('#editModal').modal('show');
+    }
+</script>
